@@ -12,11 +12,11 @@
                 "name-file.css"
             ]
         },
-        "min": {
+        "v-min": {
             "js": [],
             "css": []
         },
-        "max": {
+        "v-max": {
             "js": [],
             "css": []
         }

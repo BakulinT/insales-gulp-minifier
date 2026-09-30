@@ -29,6 +29,9 @@ npx gulp --theme=your-theme --mode=hard
 ### 1. По файлам из CLI
 
 ```bash
+# JS и CSS файлы
+npx gulp --files em_theme.js app.js
+
 # Только конкретные JS файлы
 npx gulp --type js --files em_theme.js app.js
 
@@ -40,11 +43,14 @@ npx gulp --type css --files style.css theme.css
 > Можно создавать собственные сброки --option в конфиг файле `minifier-config.json`
 
 ```bash
-# JS из "min" секции конфига
-npx gulp --type js --option min
+# JS и CSS из "v-min" секции конфига
+npx gulp --option v-min
 
-# CSS из "max" секции конфига
-npx gulp --type css --option max
+# JS из "v-min" секции конфига
+npx gulp --type js --option v-min
+
+# CSS из "v-max" секции конфига
+npx gulp --type css --option v-max
 ```
 
 ### 3. Режимы минификации

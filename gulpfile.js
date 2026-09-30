@@ -18,6 +18,12 @@ const babel = require('gulp-babel');
 const terser = require('gulp-terser');
 const sourcemaps = require('gulp-sourcemaps');
 
+const SymbolsUnicode = {
+    success:    "\u2705", // Галочка
+    warn:       "\u26A0", // Предупреждение
+    error:      "\u274C" // Крестик
+}
+
 function callError(mess) {
     logger.error(mess);
 
@@ -56,7 +62,7 @@ const argv = yargs(hideBin(process.argv))
             desc: 'Тип обрабатываемых файлов'
         },
         'files': {
-            alias: 'f',
+            alias: 'fl',
             type: 'array',
             desc: 'Файлы для обработки (app.js style.css)'
         }
@@ -80,38 +86,54 @@ if (!fs.existsSync(themePath)) {
     callError(`Invalid path: тема по пути ${themePath} не найдена`);
 }
 
-logger.info(`Выбрана тема: ${themePath}\n`);
+logger.info(`Выбрана тема: ${themePath}`);
+logger.info(`Опция из конфигурации: ${argv.option}${argv.files?.length ? '' : '\n'}`);
+
+if (argv.files?.length) {
+    logger.info(`Файлы для оптимизации: ${argv.files.join(", ")}\n`);
+}
 
 function optimizationDone(done) {
     console.log("");
-    logger.info("✅ Оптимизация прошла успешно");
+    logger.info(`${SymbolsUnicode.success} Оптимизация завершена`);
     done();
 }
 
 function getFilePaths(type) {
     const typeSelect = type === "js" ? "js" : "style";
-
-    if (argv.files?.length) {
-        return argv.files.map(f => path.join(themePath, `assets/${typeSelect}/${f}`));
-    }
-    else if (argv.option === 'all') {
-        return [
-            path.join(themePath, `assets/${type}/**/*.${typeSelect}`),
-            path.join(themePath, `assets/${type}/**/*.min.*`)
-        ];
+    if (argv.type === "all") {
+        return [ path.join(themePath, `assets/${typeSelect}/**/*.${type}`) ];
     }
 
-    return config.options[argv.option ?? 'default'][type].map(
-        f => path.join(themePath, `assets/${typeSelect}/${f}`)
-    );
+    try {
+        if (argv.files?.length) {
+            return argv.files
+                .filter(f => f.includes(`.${type}`))
+                .map(f => path.join(themePath, `assets/${typeSelect}/${f}`));
+        }
+        if (argv.option && !config.options[argv.option]) {
+            console.log("");
+            logger.info(`${SymbolsUnicode.error} Опции '${argv.option}' нет в конфиге!`);
+            return [];
+        }
+
+        return config.options[argv.option ?? "default"][type]
+            .map( f => path.join(themePath, `assets/${typeSelect}/${f}`) );
+    }
+    catch (err) {
+        console.log("");
+        logger.info(`Ошибка в формировании путей к файлам: ${err.message}`);
+        return [];
+    }
 }
 
 // Минификация JS
 function minifyJS() {
     const paths = getFilePaths('js');
-    if (!paths.length) {
-        callError("Файлы не найдены");
-        return;
+    if (!paths?.length) {
+        // callError("Файлы не найдены");
+        logger.error(`${SymbolsUnicode.error} JS файлы не найдены!`);
+        return Promise.resolve();
     }
 
     logger.info("JS files:");
@@ -127,15 +149,16 @@ function minifyJS() {
 		.pipe(terser(modeConfig.terserJS))
 		.pipe(rename({ suffix: '.min' }))
 		.pipe(gulp.dest( path.join(themePath, 'assets/js') ))
-		.on('end', () => logger.info(`✅ JS готов (${argv.mode} mode)`));
+		.on('end', () => logger.info(`${SymbolsUnicode.success} JS готов (${argv.mode} mode)`));
 }
 
 // Минификация CSS
 function minifyCSS() {
     const paths = getFilePaths('css');
     if (!paths.length) {
-        callError("Файлы не найдены");
-        return;
+        // callError("Файлы не найдены");
+        logger.error(`${SymbolsUnicode.error} CSS файлы не найдены!`);
+        return Promise.resolve();
     }
 
     logger.info("CSS files:");
@@ -152,7 +175,7 @@ function minifyCSS() {
 		.pipe(cleanCSS({ level: modeConfig.cleanCSS }))
 		.pipe(rename({ suffix: '.min' }))
 		.pipe(gulp.dest( path.join(themePath, 'assets/style') ))
-		.on('end', () => logger.info(`✅ CSS готов (${argv.mode} mode)`));
+		.on('end', () => logger.info(`${SymbolsUnicode.success} CSS готов (${argv.mode} mode)`));
 }
 
 exports.default = gulp.series(
