@@ -1,5 +1,11 @@
 # 🚀 Gulp-минификатор для тем InSales
 
+> [!IMPORTANT]
+> **Этот репозиторий устарел и больше не поддерживается.**
+>
+> Разработка перенесена в новый репозиторий:
+> [insales-theme-workspace](https://github.com/BakulinT/insales-theme-workspace).
+
 > Сборка под разработку тем InSales
 
 Минификация, оптимизация и кроссбраузерная сборка JS/CSS 
